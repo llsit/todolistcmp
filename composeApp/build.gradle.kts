@@ -42,6 +42,8 @@ kotlin {
             implementation(libs.navigation3.ui)
             implementation(libs.material3.adaptiveNavigation3)
             implementation(libs.lifecycle.viewmodelNavigation3)
+            implementation(libs.datastore.preferences)
+            implementation(libs.datastore)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

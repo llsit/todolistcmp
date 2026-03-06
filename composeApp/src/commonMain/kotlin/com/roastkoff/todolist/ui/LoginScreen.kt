@@ -31,7 +31,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -100,8 +100,8 @@ val mockUser = UserProfile(
 @Composable
 fun LoginScreen(onLoginSuccess: () -> Unit) {
 
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf(MockAuth.email) }
+    var password by remember { mutableStateOf(MockAuth.password) }
     var showPass by remember { mutableStateOf(false) }
     var emailError by remember { mutableStateOf(false) }
     var passError by remember { mutableStateOf(false) }
@@ -129,7 +129,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             .fillMaxSize()
             .background(Background)
     ) {
-        // ── Decorative top blob ──
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -152,7 +151,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
         ) {
             Spacer(Modifier.height(72.dp))
 
-            // App icon
             Box(
                 modifier = Modifier
                     .size(72.dp)
@@ -167,7 +165,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             Spacer(Modifier.height(16.dp))
 
             Text(
-                text = "DoIt",
+                text = "Do It",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
@@ -181,7 +179,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
             Spacer(Modifier.height(48.dp))
 
-            // ── Card ──
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -207,7 +204,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
                     Spacer(Modifier.height(24.dp))
 
-                    // Email field
                     StyledTextField(
                         value = email,
                         onValueChange = { email = it; emailError = false },
@@ -221,7 +217,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
                     Spacer(Modifier.height(14.dp))
 
-                    // Password field
                     StyledTextField(
                         value = password,
                         onValueChange = { password = it; passError = false },
@@ -260,7 +255,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
                     Spacer(Modifier.height(24.dp))
 
-                    // Sign in button
                     Button(
                         onClick = { tryLogin() },
                         modifier = Modifier
@@ -279,16 +273,15 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
                     Spacer(Modifier.height(16.dp))
 
-                    // Divider
+
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Divider(modifier = Modifier.weight(1f), color = DividerLine)
+                        HorizontalDivider(modifier = Modifier.weight(1f), color = DividerLine)
                         Text("  or  ", fontSize = 12.sp, color = Subtle)
-                        Divider(modifier = Modifier.weight(1f), color = DividerLine)
+                        HorizontalDivider(modifier = Modifier.weight(1f), color = DividerLine)
                     }
 
                     Spacer(Modifier.height(16.dp))
 
-                    // Google sign in
                     OutlinedButton(
                         onClick = { onLoginSuccess() },
                         modifier = Modifier
@@ -311,7 +304,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
             Spacer(Modifier.height(24.dp))
 
-            // Sign up link
             Row {
                 Text("Don't have an account? ", fontSize = 13.sp, color = Subtle)
                 Text(

@@ -76,7 +76,7 @@ val mockCategories = listOf(
     TaskCategory("💰", "Finance"),
 )
 
-val mockNewTaskSuggestion = "Plan Japan trip & book tickets"
+const val mockNewTaskSuggestion = "Plan Japan trip & book tickets"
 
 @Composable
 fun AddTaskScreen(
