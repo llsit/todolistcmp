@@ -37,6 +37,11 @@ import androidx.compose.ui.unit.sp
 import com.roastkoff.todolist.ui.component.BottomBar
 import com.roastkoff.todolist.ui.component.RoundCheckbox
 import com.roastkoff.todolist.ui.component.TopBar
+import com.roastkoff.todolist.ui.theme.BackgroundColor
+import com.roastkoff.todolist.ui.theme.DarkNavy
+import com.roastkoff.todolist.ui.theme.OverdueRed
+import com.roastkoff.todolist.ui.theme.SubtleGray
+import com.roastkoff.todolist.ui.theme.SurfaceColor
 
 data class Task(
     val id: Int,
@@ -47,24 +52,25 @@ data class Task(
     var isChecked: Boolean = false
 )
 
-val BackgroundColor = Color(0xFFF0F0F0)
-val SurfaceColor = Color(0xFFFFFFFF)
-val DarkNavy = Color(0xFF2D3561)
-val OverdueRed = Color(0xFFE05A5A)
-val SubtleGray = Color(0xFF9E9E9E)
-val CheckboxBorder = Color(0xFFCCCCCC)
-
 enum class ViewMode { GRID, LIST }
 
 @Composable
 fun GridScreen(
     tasks: List<Task>,
     onToggleView: () -> Unit,
-    onCheckTask: (Int) -> Unit
+    onCheckTask: (Int) -> Unit,
+    onClickAddTask: () -> Unit,
+    onClickProfile: () -> Unit
 ) {
     Scaffold(
         containerColor = BackgroundColor,
-        bottomBar = { BottomBar(activeGrid = true, onToggleView = onToggleView) }
+        bottomBar = {
+            BottomBar(
+                activeGrid = true,
+                onToggleView = onToggleView,
+                onClickAddTask = onClickAddTask
+            )
+        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -74,7 +80,7 @@ fun GridScreen(
         ) {
             Spacer(Modifier.height(16.dp))
 
-            TopBar(onToggleView = onToggleView, isGrid = true)
+            TopBar(onToggleView = onToggleView, isGrid = true, onClickProfile = onClickProfile)
 
             Spacer(Modifier.height(28.dp))
 

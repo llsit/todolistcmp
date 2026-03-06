@@ -56,17 +56,16 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roastkoff.todolist.ui.theme.Background
+import com.roastkoff.todolist.ui.theme.DividerLine
+import com.roastkoff.todolist.ui.theme.Navy
+import com.roastkoff.todolist.ui.theme.NavyLight
+import com.roastkoff.todolist.ui.theme.Overdue
+import com.roastkoff.todolist.ui.theme.Subtle
+import com.roastkoff.todolist.ui.theme.Surface
+import com.roastkoff.todolist.ui.theme.TextHint
+import com.roastkoff.todolist.ui.theme.TextPrimary
 
-val Background = Color(0xFFF0F0F0)
-val Surface = Color(0xFFFFFFFF)
-val Navy = Color(0xFF2D3561)
-val NavyLight = Color(0xFF3D4878)
-val Overdue = Color(0xFFE05A5A)
-val Subtle = Color(0xFF9E9E9E)
-val TextPrimary = Color(0xFF1A1A1A)
-val TextHint = Color(0xFFBBBBBB)
-val DividerLine = Color(0xFFEEEEEE)
-val Green = Color(0xFF4CAF8D)
 
 object MockAuth {
     const val email = "sarah@example.com"

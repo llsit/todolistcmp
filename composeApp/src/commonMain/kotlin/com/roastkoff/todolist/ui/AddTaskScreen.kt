@@ -53,6 +53,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roastkoff.todolist.ui.theme.Background
+import com.roastkoff.todolist.ui.theme.DividerLine
+import com.roastkoff.todolist.ui.theme.Green
+import com.roastkoff.todolist.ui.theme.Navy
+import com.roastkoff.todolist.ui.theme.Overdue
+import com.roastkoff.todolist.ui.theme.Subtle
+import com.roastkoff.todolist.ui.theme.Surface
+import com.roastkoff.todolist.ui.theme.TextHint
+import com.roastkoff.todolist.ui.theme.TextPrimary
 
 data class TaskCategory(val emoji: String, val label: String)
 
@@ -140,7 +149,6 @@ fun AddTaskScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
 
-            // ── Task title ──
             AddTaskCard(label = "Task Title") {
                 OutlinedTextField(
                     value = title,
@@ -175,7 +183,6 @@ fun AddTaskScreen(
                 }
             }
 
-            // ── Category ──
             AddTaskCard(label = "Category") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(mockCategories) { cat ->
@@ -207,7 +214,6 @@ fun AddTaskScreen(
                 }
             }
 
-            // ── Priority ──
             AddTaskCard(label = "Priority") {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     priorities.forEach { p ->
@@ -238,7 +244,6 @@ fun AddTaskScreen(
                 }
             }
 
-            // ── Due date ──
             AddTaskCard(label = "Due Date") {
                 Row(
                     modifier = Modifier
@@ -273,7 +278,6 @@ fun AddTaskScreen(
                 }
             }
 
-            // ── Notes ──
             AddTaskCard(label = "Notes (optional)") {
                 OutlinedTextField(
                     value = notes,
@@ -297,7 +301,6 @@ fun AddTaskScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // ── Save button ──
             Button(
                 onClick = {
                     if (title.isBlank()) {

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,22 +21,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -49,16 +44,22 @@ import androidx.compose.ui.graphics.Color.Companion.Green
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roastkoff.todolist.ui.theme.Background
+import com.roastkoff.todolist.ui.theme.DividerLine
+import com.roastkoff.todolist.ui.theme.Navy
+import com.roastkoff.todolist.ui.theme.Overdue
+import com.roastkoff.todolist.ui.theme.Subtle
+import com.roastkoff.todolist.ui.theme.Surface
+import com.roastkoff.todolist.ui.theme.TextPrimary
 
 @Composable
 fun ProfileScreen(
     user: UserProfile = mockUser,
-    onAddTask: () -> Unit = {},
+    signOut: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
     Scaffold(
         containerColor = Background,
-        bottomBar = { ProfileBottomBar(onAddTask = onAddTask) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -66,7 +67,6 @@ fun ProfileScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
-            // ── Header banner ──
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -78,7 +78,6 @@ fun ProfileScreen(
                         shape = RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp)
                     )
             ) {
-                // Back button
                 IconButton(
                     onClick = onBack,
                     modifier = Modifier
@@ -92,7 +91,6 @@ fun ProfileScreen(
                     )
                 }
 
-                // Settings
                 IconButton(
                     onClick = {},
                     modifier = Modifier
@@ -106,7 +104,6 @@ fun ProfileScreen(
                     )
                 }
 
-                // Avatar + name centred in banner
                 Column(
                     modifier = Modifier.align(Alignment.Center),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -143,7 +140,6 @@ fun ProfileScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            // ── Stats row ──
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -172,7 +168,6 @@ fun ProfileScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            // ── Bio card ──
             ProfileSection(title = "About") {
                 Text(
                     text = user.bio,
@@ -184,7 +179,6 @@ fun ProfileScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // ── Tags ──
             ProfileSection(title = "Interests") {
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -210,22 +204,27 @@ fun ProfileScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // ── Account info ──
+
             ProfileSection(title = "Account") {
                 ProfileInfoRow(icon = Icons.Outlined.Email, label = "Email", value = user.email)
-                Divider(color = DividerLine, modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(
+                    color = DividerLine,
+                    modifier = Modifier.padding(vertical = 10.dp)
+                )
                 ProfileInfoRow(
                     icon = Icons.Outlined.Notifications,
                     label = "Notifications",
                     value = "Enabled"
                 )
-                Divider(color = DividerLine, modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(
+                    color = DividerLine,
+                    modifier = Modifier.padding(vertical = 10.dp)
+                )
                 ProfileInfoRow(icon = Icons.Outlined.Lock, label = "Password", value = "••••••••")
             }
 
             Spacer(Modifier.height(12.dp))
 
-            // ── Danger zone ──
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -237,7 +236,7 @@ fun ProfileScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { }
+                        .clickable { signOut() }
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -320,52 +319,5 @@ private fun ProfileInfoRow(
         Spacer(Modifier.width(10.dp))
         Text(text = label, fontSize = 13.sp, color = Subtle, modifier = Modifier.weight(1f))
         Text(text = value, fontSize = 13.sp, color = TextPrimary, fontWeight = FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun ProfileBottomBar(onAddTask: () -> Unit) {
-    Surface(
-        color = Surface,
-        shadowElevation = 8.dp,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().height(76.dp)) {
-            Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.GridView,
-                    contentDescription = null,
-                    tint = Navy,
-                    modifier = Modifier.size(24.dp)
-                )
-                Icon(
-                    Icons.Outlined.Person,
-                    contentDescription = null,
-                    tint = Navy,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .offset(y = (-20).dp)
-                    .size(54.dp)
-                    .clip(CircleShape)
-                    .background(Navy)
-                    .clickable { onAddTask() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Default.Add,
-                    contentDescription = "Add task",
-                    tint = Color.White,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-        }
     }
 }

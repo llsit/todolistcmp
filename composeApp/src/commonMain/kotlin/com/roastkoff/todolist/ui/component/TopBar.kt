@@ -1,6 +1,7 @@
 package com.roastkoff.todolist.ui.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -18,10 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.roastkoff.todolist.ui.SubtleGray
+import com.roastkoff.todolist.ui.theme.SubtleGray
 
 @Composable
-fun TopBar(onToggleView: () -> Unit, isGrid: Boolean) {
+fun TopBar(onToggleView: () -> Unit, isGrid: Boolean, onClickProfile: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -31,7 +32,8 @@ fun TopBar(onToggleView: () -> Unit, isGrid: Boolean) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF555555)),
+                .background(Color(0xFF555555))
+                .clickable { onClickProfile() },
             contentAlignment = Alignment.Center
         ) {
             Icon(

@@ -35,16 +35,29 @@ import androidx.compose.ui.unit.sp
 import com.roastkoff.todolist.ui.component.BottomBar
 import com.roastkoff.todolist.ui.component.RoundCheckbox
 import com.roastkoff.todolist.ui.component.TopBar
+import com.roastkoff.todolist.ui.theme.BackgroundColor
+import com.roastkoff.todolist.ui.theme.DarkNavy
+import com.roastkoff.todolist.ui.theme.OverdueRed
+import com.roastkoff.todolist.ui.theme.SubtleGray
+import com.roastkoff.todolist.ui.theme.SurfaceColor
 
 @Composable
 fun ListScreen(
     tasks: List<Task>,
     onToggleView: () -> Unit,
-    onCheckTask: (Int) -> Unit
+    onCheckTask: (Int) -> Unit,
+    onClickAddTask: () -> Unit,
+    onClickProfile: () -> Unit
 ) {
     Scaffold(
         containerColor = BackgroundColor,
-        bottomBar = { BottomBar(activeGrid = false, onToggleView = onToggleView) }
+        bottomBar = {
+            BottomBar(
+                activeGrid = false,
+                onToggleView = onToggleView,
+                onClickAddTask = onClickAddTask
+            )
+        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -54,7 +67,7 @@ fun ListScreen(
         ) {
             Spacer(Modifier.height(16.dp))
 
-            TopBar(onToggleView = onToggleView, isGrid = false)
+            TopBar(onToggleView = onToggleView, isGrid = false, onClickProfile = onClickProfile)
 
             Spacer(Modifier.height(28.dp))
 

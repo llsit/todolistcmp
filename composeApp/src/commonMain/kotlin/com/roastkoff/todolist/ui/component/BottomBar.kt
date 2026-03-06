@@ -20,12 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.roastkoff.todolist.ui.DarkNavy
-import com.roastkoff.todolist.ui.SubtleGray
-import com.roastkoff.todolist.ui.SurfaceColor
+import com.roastkoff.todolist.ui.theme.DarkNavy
+import com.roastkoff.todolist.ui.theme.SubtleGray
+import com.roastkoff.todolist.ui.theme.SurfaceColor
 
 @Composable
-fun BottomBar(activeGrid: Boolean, onToggleView: () -> Unit) {
+fun BottomBar(activeGrid: Boolean, onToggleView: () -> Unit, onClickAddTask: () -> Unit) {
     Surface(
         color = SurfaceColor,
         shadowElevation = 8.dp,
@@ -52,12 +52,12 @@ fun BottomBar(activeGrid: Boolean, onToggleView: () -> Unit) {
                     )
                 }
 
-                IconButton(onClick = { if (activeGrid) onToggleView() }) {
+                IconButton(onClick = { onClickAddTask() }) {
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = "Add task",
-                        tint = Color.White,
-                        modifier = Modifier.size(26.dp)
+                        tint = if (activeGrid) DarkNavy else SubtleGray,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
 

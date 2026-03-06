@@ -15,8 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.roastkoff.todolist.ui.CheckboxBorder
-import com.roastkoff.todolist.ui.DarkNavy
+import com.roastkoff.todolist.ui.theme.CheckboxBorder
+import com.roastkoff.todolist.ui.theme.DarkNavy
 
 @Composable
 fun RoundCheckbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
