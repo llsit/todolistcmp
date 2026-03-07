@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import com.roastkoff.todolist.ui.AddTaskScreen
@@ -20,54 +18,60 @@ import com.roastkoff.todolist.ui.ProfileScreen
 import com.roastkoff.todolist.ui.Task
 import com.roastkoff.todolist.ui.theme.BackgroundColor
 import kotlinx.serialization.Serializable
+import org.koin.compose.koinInject
+import org.koin.compose.navigation3.koinEntryProvider
+import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
 
 @Serializable
-private data object RouteA : NavKey
+data object RouteA : NavKey
 
 @Serializable
-private data object RouteLogin : NavKey
+data object RouteLogin : NavKey
 
 @Serializable
-private data object AddTaskRoute : NavKey
+data object AddTaskRoute : NavKey
 
 @Serializable
-private data object ProfileRoute : NavKey
+data object ProfileRoute : NavKey
 
+@OptIn(KoinExperimentalAPI::class)
+val routesModule = module {
+    navigation<ProfileRoute> {
+        ProfileScreen()
+    }
+
+    navigation<RouteLogin> {
+        LoginScreen {
+            get<Navigator>().goTo(RouteA)
+        }
+    }
+
+    navigation<RouteA> {
+        RootNavScreen(
+            onNavigateAddTask = { get<Navigator>().goTo(AddTaskRoute) },
+            onClickProfile = { get<Navigator>().goTo(ProfileRoute) }
+        )
+    }
+
+    navigation<AddTaskRoute> {
+        AddTaskScreen()
+    }
+}
+
+@OptIn(KoinExperimentalAPI::class)
 @Composable
 @Preview
 fun App() {
 
-    val backStack = remember { mutableStateListOf<Any>(RouteLogin) }
+    val navigator: Navigator = koinInject()
+    val entryProvider = koinEntryProvider<Any>()
 
     NavDisplay(
-        backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
-        entryProvider = { key ->
-            when (key) {
-                is RouteA -> NavEntry(key) {
-                    RootNavScreen(
-                        onNavigateAddTask = { backStack.add(AddTaskRoute) },
-                        onClickProfile = { backStack.add(ProfileRoute) }
-                    )
-                }
-
-                is RouteLogin -> NavEntry(key) {
-                    LoginScreen { backStack.add(RouteA) }
-                }
-
-                is AddTaskRoute -> NavEntry(key) {
-                    AddTaskScreen()
-                }
-
-                is ProfileRoute -> NavEntry(key) {
-                    ProfileScreen { }
-                }
-
-                else -> {
-                    error("Unknown route: $key")
-                }
-            }
-        }
+        backStack = navigator.backStack,
+        onBack = { navigator.goBack() },
+        entryProvider = entryProvider
     )
 }
 
