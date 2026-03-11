@@ -4,18 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -27,23 +16,8 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,17 +27,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.roastkoff.todolist.ui.theme.Background
-import com.roastkoff.todolist.ui.theme.DividerLine
-import com.roastkoff.todolist.ui.theme.Green
-import com.roastkoff.todolist.ui.theme.Navy
-import com.roastkoff.todolist.ui.theme.Overdue
-import com.roastkoff.todolist.ui.theme.Subtle
-import com.roastkoff.todolist.ui.theme.Surface
-import com.roastkoff.todolist.ui.theme.TextHint
-import com.roastkoff.todolist.ui.theme.TextPrimary
-
-data class TaskCategory(val emoji: String, val label: String)
+import com.roastkoff.todolist.model.TaskCategory
+import com.roastkoff.todolist.ui.theme.*
+import com.roastkoff.todolist.viewmodel.AddTaskUiEvent
+import com.roastkoff.todolist.viewmodel.AddTaskViewModel
+import kotlinx.coroutines.flow.collectLatest
+import org.koin.compose.viewmodel.koinViewModel
 
 val mockCategories = listOf(
     TaskCategory("✈️", "Travel"),
@@ -78,10 +47,11 @@ val mockCategories = listOf(
 
 const val mockNewTaskSuggestion = "Plan Japan trip & book tickets"
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTaskScreen(
-    onBack: () -> Unit = {},
-    onSave: (String, String, TaskCategory, String) -> Unit = { _, _, _, _ -> }
+    viewModel: AddTaskViewModel = koinViewModel(),
+    onBack: () -> Unit = {}
 ) {
     var title by remember { mutableStateOf(mockNewTaskSuggestion) }
     var notes by remember { mutableStateOf("") }
@@ -89,6 +59,21 @@ fun AddTaskScreen(
     var dueDate by remember { mutableStateOf("Mar 10, 2026") }
     var priority by remember { mutableStateOf("Medium") }
     var titleError by remember { mutableStateOf(false) }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collectLatest { event ->
+            when (event) {
+                is AddTaskUiEvent.Success -> {
+                    onBack()
+                }
+                is AddTaskUiEvent.Error -> {
+                    snackbarHostState.showSnackbar(event.message)
+                }
+            }
+        }
+    }
 
     val priorities = listOf("Low", "Medium", "High")
     val priorityColors = mapOf(
@@ -98,15 +83,20 @@ fun AddTaskScreen(
     )
 
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
         containerColor = Background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            Surface(color = Surface, shadowElevation = 0.dp) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "New Task",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                },
+                navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.Default.ArrowBack,
@@ -114,19 +104,13 @@ fun AddTaskScreen(
                             tint = TextPrimary
                         )
                     }
-                    Text(
-                        text = "New Task",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
-                        modifier = Modifier.weight(1f).padding(start = 4.dp)
-                    )
+                },
+                actions = {
                     TextButton(onClick = {
                         if (title.isBlank()) {
                             titleError = true
                         } else {
-                            onSave(title, notes, selectedCat, dueDate)
-                            onBack()
+                            viewModel.addTask(title, selectedCat.emoji, dueDate)
                         }
                     }) {
                         Text(
@@ -136,8 +120,11 @@ fun AddTaskScreen(
                             fontSize = 15.sp
                         )
                     }
-                }
-            }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Surface
+                )
+            )
         }
     ) { padding ->
         Column(
@@ -145,7 +132,8 @@ fun AddTaskScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .safeDrawingPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
 
@@ -306,7 +294,7 @@ fun AddTaskScreen(
                     if (title.isBlank()) {
                         titleError = true
                     } else {
-                        onSave(title, notes, selectedCat, dueDate); onBack()
+                        viewModel.addTask(title, selectedCat.emoji, dueDate)
                     }
                 },
                 modifier = Modifier
@@ -361,7 +349,8 @@ private fun AddTaskCard(label: String, content: @Composable ColumnScope.() -> Un
 private fun addFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = Navy,
     unfocusedBorderColor = DividerLine,
-    focusedTextColor = TextPrimary,
-    unfocusedTextColor = TextPrimary,
-    cursorColor = Navy,
+    focusedLabelColor = Navy,
+    unfocusedLabelColor = Subtle,
+    errorBorderColor = Overdue,
+    cursorColor = Navy
 )

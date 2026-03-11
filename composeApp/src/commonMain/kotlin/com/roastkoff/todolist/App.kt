@@ -56,7 +56,7 @@ val routesModule = module {
     }
 
     navigation<AddTaskRoute> {
-        AddTaskScreen()
+        AddTaskScreen { get<Navigator>().goBack() }
     }
 }
 
