@@ -66,6 +66,7 @@ fun AddTaskScreen(
         viewModel.uiEvent.collectLatest { event ->
             when (event) {
                 is AddTaskUiEvent.Success -> {
+                    snackbarHostState.showSnackbar("Added Task Successfully")
                     onBack()
                 }
                 is AddTaskUiEvent.Error -> {

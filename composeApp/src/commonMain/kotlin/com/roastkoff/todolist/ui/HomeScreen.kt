@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Grid3x3
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,6 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roastkoff.todolist.model.Task
 import com.roastkoff.todolist.ui.component.RoundCheckbox
 import com.roastkoff.todolist.ui.component.TopBar
 import com.roastkoff.todolist.ui.theme.BackgroundColor
@@ -60,26 +64,19 @@ import com.roastkoff.todolist.ui.theme.DarkNavy
 import com.roastkoff.todolist.ui.theme.OverdueRed
 import com.roastkoff.todolist.ui.theme.SubtleGray
 import com.roastkoff.todolist.ui.theme.SurfaceColor
-
-data class Task(
-    val id: Int,
-    val title: String,
-    val emoji: String,
-    val dueLabel: String,
-    val isOverdue: Boolean = false,
-    var isChecked: Boolean = false
-)
+import com.roastkoff.todolist.viewmodel.HomeViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 enum class ViewMode { GRID, LIST }
 
 @Composable
 fun HomeScreen(
-    tasks: List<Task>,
-    onCheckTask: (Int) -> Unit,
+    viewModel: HomeViewModel = koinViewModel(),
     onClickAddTask: () -> Unit,
     onClickProfile: () -> Unit
 ) {
     var viewMode by remember { mutableStateOf(ViewMode.GRID) }
+    val tasks by viewModel.tasks.collectAsState()
 
     Scaffold(
         containerColor = BackgroundColor,
@@ -107,6 +104,7 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 20.dp)
+                .safeDrawingPadding()
         ) {
             Spacer(Modifier.height(16.dp))
 
@@ -143,7 +141,7 @@ fun HomeScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Menu,
+                        imageVector = if (viewMode == ViewMode.GRID) Icons.Default.Grid3x3 else Icons.Default.Menu,
                         contentDescription = "Switch to list",
                         tint = Color.White,
                         modifier = Modifier.size(20.dp)
@@ -187,7 +185,7 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(tasks) { task ->
-                            GridTaskCard(task = task, onCheck = { onCheckTask(task.id) })
+                            GridTaskCard(task = task, onCheck = { viewModel.toggleTask(task.id) })
                         }
                     }
 
@@ -196,7 +194,7 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(tasks) { task ->
-                            ListTaskCard(task = task, onCheck = { onCheckTask(task.id) })
+                            ListTaskCard(task = task, onCheck = { viewModel.toggleTask(task.id) })
                         }
                     }
                 }

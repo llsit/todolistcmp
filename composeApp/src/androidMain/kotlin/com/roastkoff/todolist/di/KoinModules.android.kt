@@ -1,16 +1,14 @@
 package com.roastkoff.todolist.di
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.Preferences
-import okio.Path.Companion.toPath
+import com.roastkoff.todolist.data.createDataStore
+import com.roastkoff.todolist.data.dataStoreFileName
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 actual val platformModule = module {
-    single<DataStore<Preferences>> {
-        PreferenceDataStoreFactory.createWithPath(
-            produceFile = { androidContext().filesDir.resolve("todo.preferences_pb").absolutePath.toPath() }
-        )
+    single {
+        createDataStore {
+            androidContext().filesDir.resolve(dataStoreFileName).absolutePath
+        }
     }
 }
