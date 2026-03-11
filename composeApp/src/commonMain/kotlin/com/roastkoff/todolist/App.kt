@@ -22,37 +22,37 @@ import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
 
 @Serializable
-data object RouteA : NavKey
+data object Home : NavKey
 
 @Serializable
-data object RouteLogin : NavKey
+data object Login : NavKey
 
 @Serializable
-data object AddTaskRoute : NavKey
+data object AddTask : NavKey
 
 @Serializable
-data object ProfileRoute : NavKey
+data object Profile : NavKey
 
 @OptIn(KoinExperimentalAPI::class)
 val routesModule = module {
-    navigation<ProfileRoute> {
+    navigation<Profile> {
         ProfileScreen()
     }
 
-    navigation<RouteLogin> {
+    navigation<Login> {
         LoginScreen {
-            get<Navigator>().goTo(RouteA)
+            get<Navigator>().goTo(Home)
         }
     }
 
-    navigation<RouteA> {
+    navigation<Home> {
         RootNavScreen(
-            onNavigateAddTask = { get<Navigator>().goTo(AddTaskRoute) },
-            onClickProfile = { get<Navigator>().goTo(ProfileRoute) }
+            onNavigateAddTask = { get<Navigator>().goTo(AddTask) },
+            onClickProfile = { get<Navigator>().goTo(Profile) }
         )
     }
 
-    navigation<AddTaskRoute> {
+    navigation<AddTask> {
         AddTaskScreen { get<Navigator>().goBack() }
     }
 }

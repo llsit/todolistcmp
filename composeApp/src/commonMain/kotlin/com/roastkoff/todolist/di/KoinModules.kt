@@ -1,7 +1,7 @@
 package com.roastkoff.todolist.di
 
+import com.roastkoff.todolist.Home
 import com.roastkoff.todolist.Navigator
-import com.roastkoff.todolist.RouteLogin
 import com.roastkoff.todolist.data.DataStoreTaskRepository
 import com.roastkoff.todolist.data.TaskRepository
 import com.roastkoff.todolist.domain.AddTaskUseCase
@@ -19,7 +19,7 @@ import org.koin.dsl.module
 
 val commonModule = module {
     single<Navigator> {
-        Navigator(startDestination = RouteLogin)
+        Navigator(startDestination = Home)
     }
 
     singleOf(::DataStoreTaskRepository) bind TaskRepository::class
